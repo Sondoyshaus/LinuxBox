@@ -1,4 +1,4 @@
-# LinuxBox
+# LinuxBox by Sondoyshaus
 1. `python3 fetch_proot.py`
 2. Open the folder in Android Studio (JDK 17), let Gradle sync, run on an arm64 phone.
 3. Tap a distro to download it, tap again to open. Long-press deletes.
