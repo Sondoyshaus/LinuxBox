@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- top -->
+    <path android:fillColor="#FFCA28" android:pathData="M54,26 L78,40 L54,54 L30,40 Z"/>
+    <!-- left side -->
+    <path android:fillColor="#263238" android:pathData="M30,40 L54,54 L54,82 L30,68 Z"/>
+    <!-- right side -->
+    <path android:fillColor="#F9A825" android:pathData="M54,54 L78,40 L78,68 L54,82 Z"/>
+    <!-- >_ prompt -->
+    <path android:pathData="M35,51 L42,61 L35,62.5 M43,68 L50,72"
+        android:strokeColor="#3DDC84" android:strokeWidth="3.5"
+        android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

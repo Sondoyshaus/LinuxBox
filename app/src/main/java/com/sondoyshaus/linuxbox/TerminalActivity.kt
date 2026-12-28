@@ -29,8 +29,15 @@ class TerminalActivity : Activity(), TerminalViewClient, TerminalSessionClient {
         val keys = LinearLayout(this)
         fun key(label: String, action: () -> Unit) = keys.addView(
             Button(this, null, android.R.attr.borderlessButtonStyle).apply {
-                text = label; minWidth = 0; minimumWidth = 0; setOnClickListener { action() }
-            }, LinearLayout.LayoutParams(0, -2, 1f))
+                text = label
+                textSize = 11f
+                setPadding(4, 0, 4, 0)
+                isSingleLine = true
+                minWidth = 0
+                minimumWidth = 0
+                setOnClickListener { action() }
+            }, LinearLayout.LayoutParams(0, -2, 1f)
+        )
         key("ESC") { session?.write("\u001b") }
         key("TAB") { session?.write("\t") }
         key("CTRL") { ctrl = true }
@@ -66,7 +73,7 @@ class TerminalActivity : Activity(), TerminalViewClient, TerminalSessionClient {
         val tmp = File(cacheDir, "proot").apply { mkdirs() }
         val proot = "$native/libproot.so"
         val args = arrayOf(
-            "proot", "--link2symlink", "--kill-on-exit", "-0", "-r", root.path,
+            proot, "--link2symlink", "--kill-on-exit", "-0", "-r", root.path,
             "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/dev/urandom:/dev/random",
             "-w", "/root", "/usr/bin/env", "-i", "HOME=/root", "USER=root",
             "TERM=xterm-256color", "LANG=C.UTF-8",
