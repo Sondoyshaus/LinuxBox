@@ -1,6 +1,7 @@
 package com.sondoyshaus.linuxbox
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.*
 import android.os.Bundle
 import android.view.*
@@ -37,6 +38,16 @@ class TerminalActivity : Activity(), TerminalViewClient, TerminalSessionClient {
         key("↓") { session?.write("\u001b[B") }
         key("←") { session?.write("\u001b[D") }
         key("→") { session?.write("\u001b[C") }
+        key("XFCE") {
+            AlertDialog.Builder(this)
+                .setTitle("Install XFCE")
+                .setMessage("Download and install the XFCE desktop environment for ${d.label}?")
+                .setPositiveButton("Install") { _, _ ->
+                    session?.write("${Distros.xfceInstallCmd(d)}\n")
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(view, LinearLayout.LayoutParams(-1, 0, 1f))

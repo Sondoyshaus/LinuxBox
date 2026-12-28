@@ -22,6 +22,19 @@ object Distros {
 
     fun root(c: Context, d: Distro) = File(c.filesDir, "distros/${d.id}")
 
+    fun xfceInstallCmd(d: Distro): String = when (d.id) {
+        "debian", "ubuntu" ->
+            "apt update && apt install -y xfce4 xfce4-goodies dbus-x11"
+        "alpine" ->
+            "apk update && apk add xfce4 xfce4-terminal dbus"
+        "fedora" ->
+            "dnf install -y @xfce-desktop-environment dbus-x11"
+        "archlinux" ->
+            "pacman -Sy --noconfirm xfce4 xfce4-goodies dbus"
+        else ->
+            "echo 'XFCE install command not set for ${d.label}'"
+    }
+
     private fun open(url: String) = URL(url).openConnection().apply {
         connectTimeout = 20000; readTimeout = 60000
     }.getInputStream()
@@ -32,7 +45,7 @@ object Distros {
             .filter { it.size >= 6 && it[0] == d.id && it[2] == "arm64" && it[3] == "default" }
         val release = d.release ?: rows.map { it[1] }
             .filter { r -> r.all { it.isDigit() || it == '.' } }
-            .maxByOrNull { r -> r.split(".").fold(0) { n, p -> n * 1000 + p.toInt() } + if ('.' in r) 0 else 0 }
+            .maxByOrNull { r -> r.split(".").fold(0) { n, p -> n * 1000 + (p.toIntOrNull() ?: 0) } }
         val row = rows.filter { it[1] == release }.maxByOrNull { it[4] } ?: error("No image found")
         return HOST + row[5]
     }
@@ -78,7 +91,14 @@ object Distros {
                 f.parentFile!!.mkdirs()
                 when {
                     e.isDirectory -> { f.mkdirs(); Os.chmod(f.path, (e.mode and 511) or 448) }
-                    e.isSymbolicLink -> { f.delete(); Os.symlink(e.linkName, f.path) }
+                    e.isSymbolicLink -> {
+                        try {
+                            f.delete()
+                            Os.symlink(e.linkName, f.path)
+                        } catch (_: Exception) {
+                            // Skip invalid or unsafe symlinks cleanly
+                        }
+                    }
                     e.isLink -> { // Android blocks hard links, so copy
                         val src = File(dest, e.linkName)
                         if (inside(src) && src.isFile) {

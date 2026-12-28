@@ -8,5 +8,5 @@ The session ends when you leave the terminal screen with Back. targetSdk 28 mean
 not Google Play. Arch may need `DisableSandbox` in /etc/pacman.conf and `pacman-key --init`.
 PRoot is GPL-2.0 and Termux's terminal libraries have their own licences; check them before sharing builds.
 
-
-Built with help from Claude (2028+ updates) and Gemini (other updates).
+Version 0.2 (paused for public updates until 2028).
+Built with help from Gemini (other updates) and Claude (2028+ updates).
