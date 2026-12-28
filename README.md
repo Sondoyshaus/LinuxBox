@@ -9,4 +9,4 @@ not Google Play. Arch may need `DisableSandbox` in /etc/pacman.conf and `pacman-
 PRoot is GPL-2.0 and Termux's terminal libraries have their own licences; check them before sharing builds.
 
 
-Built with help from Claude, an AI by Anthropic.
+Built with help from Claude (2028+ updates) and Gemini (other updates).
