@@ -53,13 +53,15 @@ object Distros {
         readTimeout = 60000
     }.getInputStream()
 
+    private fun releaseScore(release: String): Int =
+        release.split(".").fold(0) { acc, part -> acc * 1000 + (part.toIntOrNull() ?: 0) }
+
     private fun imageDir(d: Distro): String {
         val rows = open("$HOST/meta/1.0/index-system").bufferedReader().readLines()
             .map { it.split(";") }
             .filter { it.size >= 6 && it[0] == d.id && it[2] == "arm64" && it[3] == "default" }
-        val release = d.release ?: rows.map { it[1] }
-            .filter { r -> r.all { it.isDigit() || it == '.' } }
-            .maxByOrNull { r -> r.split(".").fold(0) { n, p -> n * 1000 + (p.toIntOrNull() ?: 0) } }
+        val numberedReleases = rows.map { it[1] }.filter { r -> r.isNotEmpty() && r.all { it.isDigit() || it == '.' } }
+        val release = d.release ?: numberedReleases.maxByOrNull(::releaseScore)
         val row = rows.filter { it[1] == release }.maxByOrNull { it[4] } ?: error("No image found")
         return HOST + row[5]
     }
