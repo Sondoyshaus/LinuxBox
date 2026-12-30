@@ -3,4 +3,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral(); maven("https://jitpack.io") }
 }
 rootProject.name = "LinuxDroid"
-include(":app")
+include(":app", ":lorie")
