@@ -2,5 +2,5 @@ pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal()
 dependencyResolutionManagement {
     repositories { google(); mavenCentral(); maven("https://jitpack.io") }
 }
-rootProject.name = "LinuxBox"
+rootProject.name = "LinuxDroid"
 include(":app")

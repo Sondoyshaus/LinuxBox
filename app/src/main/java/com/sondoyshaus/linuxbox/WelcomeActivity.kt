@@ -37,7 +37,7 @@ class WelcomeActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "Welcome to LinuxBox"
+            text = "Welcome to LinuxDroid"
             textSize = 26f
             setTypeface(null, Typeface.BOLD)
             gravity = Gravity.CENTER
