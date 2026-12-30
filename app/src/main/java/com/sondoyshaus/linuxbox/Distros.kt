@@ -43,9 +43,9 @@ object Distros {
 
     fun x11StartCmd(d: Distro): String = when (d.id) {
         "alpine" ->
-            "export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/runtime-root && mkdir -p \$XDG_RUNTIME_DIR && chmod 700 \$XDG_RUNTIME_DIR && dbus-launch --exit-with-session startxfce4"
+            "export DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/runtime-root && mkdir -p \$XDG_RUNTIME_DIR && chmod 700 \$XDG_RUNTIME_DIR && dbus-launch --exit-with-session startxfce4"
         else ->
-            "export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/runtime-root && mkdir -p \$XDG_RUNTIME_DIR && chmod 700 \$XDG_RUNTIME_DIR && dbus-launch --exit-with-session xfce4-session"
+            "export DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/runtime-root && mkdir -p \$XDG_RUNTIME_DIR && chmod 700 \$XDG_RUNTIME_DIR && dbus-launch --exit-with-session xfce4-session"
     }
 
     private fun open(url: String) = URL(url).openConnection().apply {
