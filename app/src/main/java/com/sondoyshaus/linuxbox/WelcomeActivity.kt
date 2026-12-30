@@ -48,7 +48,7 @@ class WelcomeActivity : Activity() {
         }
 
         val subtitle = TextView(this).apply {
-            text = "Version 0.2 by Sondoyshaus"
+            text = "Version 0.3 by Sondoyshaus"
             textSize = 14f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
@@ -61,13 +61,13 @@ class WelcomeActivity : Activity() {
         val info = TextView(this).apply {
             text = buildString {
                 append("How it works:\n")
-                append("• Tap a distro to download it.\n")
-                append("• Tap again to open the terminal.\n")
-                append("• Long-press a distro to delete it.\n\n")
+                append("- Use Distros to download a Linux rootfs.\n")
+                append("- Use Installed to launch Terminal or X11 Display.\n")
+                append("- Long-press Terminal in Installed to delete a distro.\n\n")
                 append("Good to know:\n")
-                append("• Command line only (no systemd or Docker).\n")
-                append("• Root is simulated via PRoot.\n")
-                append("• Leaving the terminal with Back ends the session.")
+                append("- No systemd or Docker inside PRoot.\n")
+                append("- Root is simulated via PRoot.\n")
+                append("- Leaving the terminal with Back ends the session.")
             }
             textSize = 15f
             setLineSpacing(8f, 1f)
