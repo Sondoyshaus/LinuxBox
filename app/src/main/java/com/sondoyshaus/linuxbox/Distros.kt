@@ -18,7 +18,9 @@ object Distros {
         Distro("ubuntu", "Ubuntu", "noble"),
         Distro("alpine", "Alpine", null),
         Distro("fedora", "Fedora", null),
-        Distro("archlinux", "Arch Linux", "current")
+        Distro("archlinux", "Arch Linux", "current"),
+        Distro("opensuse", "openSUSE", null),
+        Distro("almalinux", "Red Hat (AlmaLinux)", null)
     )
     private const val HOST = "https://images.linuxcontainers.org"
 
@@ -29,19 +31,21 @@ object Distros {
             "apt update && apt install -y xfce4 xfce4-goodies dbus-x11"
         "alpine" ->
             "apk update && apk add xfce4 xfce4-terminal dbus"
-        "fedora" ->
+        "fedora", "almalinux" ->
             "dnf install -y @xfce-desktop-environment dbus-x11"
         "archlinux" ->
             "pacman -Sy --noconfirm xfce4 xfce4-goodies dbus"
+        "opensuse" ->
+            "zypper --non-interactive install -t pattern xfce && zypper --non-interactive install dbus-1-x11"
         else ->
             "echo 'XFCE install command not set for ${d.label}'"
     }
 
     fun x11StartCmd(d: Distro): String = when (d.id) {
         "alpine" ->
-            "export DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/runtime-root && mkdir -p \$XDG_RUNTIME_DIR && chmod 700 \$XDG_RUNTIME_DIR && dbus-launch --exit-with-session startxfce4 &"
+            "export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/runtime-root && mkdir -p \$XDG_RUNTIME_DIR && chmod 700 \$XDG_RUNTIME_DIR && dbus-launch --exit-with-session startxfce4"
         else ->
-            "export DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/runtime-root && mkdir -p \$XDG_RUNTIME_DIR && chmod 700 \$XDG_RUNTIME_DIR && eval \$(dbus-launch --sh-syntax) && xfwm4 & xfce4-panel &"
+            "export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/runtime-root && mkdir -p \$XDG_RUNTIME_DIR && chmod 700 \$XDG_RUNTIME_DIR && dbus-launch --exit-with-session xfce4-session"
     }
 
     private fun open(url: String) = URL(url).openConnection().apply {
