@@ -9,8 +9,9 @@ rootProject.subprojects.each { p -> if (p != project) project.evaluationDependsO
 // dependency relationship rather than "has the application plugin".
 def hostProjects = rootProject.subprojects.findAll { p ->
     p != project && p.plugins.hasPlugin('com.android.application') &&
-    p.configurations.findByName('implementation')?.dependencies?.any {
-        it instanceof ProjectDependency && it.path == project.path
+    p.configurations.findByName('implementation')?.dependencies?.any { dep ->
+        dep.name == project.name ||
+        (dep.hasProperty('dependencyProject') && dep.dependencyProject.path == project.path)
     }
 }
 if (hostProjects.isEmpty())
