@@ -1,16 +1,22 @@
 name: Build APK
+
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
       - run: python3 fetch_proot.py
-      - run: gradle :app:assembleDebug --stacktrace
+      - run: |
+          rm -rf lorie/.cxx
+          gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: LinuxDroid-apk
