@@ -15,14 +15,22 @@ jobs:
         with: { gradle-version: "8.9" }
       - run: python3 fetch_proot.py
       - run: |
-          rm -rf lorie/src/main/cpp/xorgproto lorie/src/main/cpp/libxtrans lorie/src/main/cpp/pixman lorie/src/main/cpp/libxfont lorie/src/main/cpp/xkbcomp lorie/src/main/cpp/libxkbfile lorie/src/main/cpp/libx11 lorie/.cxx
-          git clone --depth 1 https://gitlab.freedesktop.org/xorg/proto/xorgproto.git lorie/src/main/cpp/xorgproto
-          git clone --depth 1 https://gitlab.freedesktop.org/xorg/lib/libxtrans.git lorie/src/main/cpp/libxtrans
-          git clone --depth 1 https://gitlab.freedesktop.org/pixman/pixman.git lorie/src/main/cpp/pixman
-          git clone --depth 1 https://gitlab.freedesktop.org/xorg/lib/libxfont.git lorie/src/main/cpp/libxfont
-          git clone --depth 1 https://gitlab.freedesktop.org/xorg/app/xkbcomp.git lorie/src/main/cpp/xkbcomp
-          git clone --depth 1 https://gitlab.freedesktop.org/xorg/lib/libxkbfile.git lorie/src/main/cpp/libxkbfile
-          git clone --depth 1 https://gitlab.freedesktop.org/xorg/lib/libx11.git lorie/src/main/cpp/libx11
+          declare -A XORG_REPOS=(
+            ["lorie/src/main/cpp/xorgproto"]="https://gitlab.freedesktop.org/xorg/proto/xorgproto.git"
+            ["lorie/src/main/cpp/libxtrans"]="https://gitlab.freedesktop.org/xorg/lib/libxtrans.git"
+            ["lorie/src/main/cpp/pixman"]="https://gitlab.freedesktop.org/pixman/pixman.git"
+            ["lorie/src/main/cpp/libxfont"]="https://gitlab.freedesktop.org/xorg/lib/libxfont.git"
+            ["lorie/src/main/cpp/xkbcomp"]="https://gitlab.freedesktop.org/xorg/app/xkbcomp.git"
+            ["lorie/src/main/cpp/libxkbfile"]="https://gitlab.freedesktop.org/xorg/lib/libxkbfile.git"
+            ["lorie/src/main/cpp/libx11"]="https://gitlab.freedesktop.org/xorg/lib/libx11.git"
+            ["lorie/src/main/cpp/xserver"]="https://gitlab.freedesktop.org/xorg/xserver.git"
+          )
+
+          rm -rf lorie/.cxx "${!XORG_REPOS[@]}"
+          for dir in "${!XORG_REPOS[@]}"; do
+            git clone --depth 1 "${XORG_REPOS[$dir]}" "$dir"
+          done
+
           gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
