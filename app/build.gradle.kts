@@ -3,6 +3,15 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && requested.name.startsWith("kotlin-stdlib")) {
+            useVersion("2.0.21")
+            because("Match Kotlin Android plugin 2.0.21 metadata expectation")
+        }
+    }
+}
+
 android {
     namespace = "com.sondoyshaus.linuxbox"
     compileSdk = 35
