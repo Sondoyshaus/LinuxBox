@@ -10,10 +10,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.termux.x11.LorieView
 import java.io.File
+import java.io.FileNotFoundException
 import kotlin.concurrent.thread
 
 class X11DisplayActivity : Activity() {
     private var sessionProcess: Process? = null
+    private var lorieView: LorieView? = null
     private lateinit var statusView: TextView
     private val logs = ArrayDeque<String>()
 
@@ -22,12 +24,8 @@ class X11DisplayActivity : Activity() {
         val distroId = intent.getStringExtra("id")
         val distro = Distros.all.firstOrNull { it.id == distroId } ?: Distros.all.first()
 
-        val lorieView = LorieView(this, null).apply {
-            setBackgroundColor(Color.BLACK)
-        }
-
         statusView = TextView(this).apply {
-            text = "Starting X11 (:0) for ${distro.label}..."
+            text = "Initializing X11 (:0) for ${distro.label}..."
             textSize = 12f
             setTextColor(Color.WHITE)
             setBackgroundColor(0xAA1E1E1E.toInt())
@@ -50,14 +48,20 @@ class X11DisplayActivity : Activity() {
 
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
-            addView(lorieView, FrameLayout.LayoutParams(-1, -1))
-            addView(
-                controls,
-                FrameLayout.LayoutParams(-1, -2, Gravity.TOP)
-            )
+            addView(controls, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
         }
-        setContentView(root)
 
+        try {
+            val view = LorieView(this, null).apply {
+                setBackgroundColor(Color.BLACK)
+            }
+            lorieView = view
+            root.addView(view, 0, FrameLayout.LayoutParams(-1, -1))
+        } catch (e: Throwable) {
+            appendLog("LorieView init failed: ${e.javaClass.simpleName}: ${e.message}")
+        }
+
+        setContentView(root)
         startContainerX11(distro)
     }
 
@@ -74,12 +78,30 @@ class X11DisplayActivity : Activity() {
             try {
                 val native = applicationInfo.nativeLibraryDir
                 val libs = File(filesDir, "lib").apply { mkdirs() }
-                for (name in listOf("libtalloc.so.2", "libandroid-shmem.so")) {
+                val requiredLibs = listOf("libtalloc.so.2", "libandroid-shmem.so")
+                val copiedLibs = mutableListOf<String>()
+
+                for (name in requiredLibs) {
                     val out = File(libs, name)
-                    if (!out.exists()) {
-                        assets.open(name).use { i -> out.outputStream().use { i.copyTo(it) } }
+                    if (out.exists()) {
+                        copiedLibs.add(out.absolutePath)
+                        continue
+                    }
+                    try {
+                        assets.open(name).use { input ->
+                            out.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        copiedLibs.add(out.absolutePath)
+                    } catch (_: FileNotFoundException) {
+                        val nativeCandidate = File(native, name)
+                        if (nativeCandidate.exists()) {
+                            copiedLibs.add(nativeCandidate.absolutePath)
+                        } else {
+                            appendLog("Warning: missing asset/native lib $name (no assets/ directory)")
+                        }
                     }
                 }
+
                 val prootTmp = File(cacheDir, "proot").apply { mkdirs() }
                 val proot = "$native/libproot.so"
 
@@ -98,7 +120,11 @@ class X11DisplayActivity : Activity() {
                 pb.environment().apply {
                     put("PROOT_LOADER", "$native/libproot_loader.so")
                     put("PROOT_TMP_DIR", prootTmp.path)
-                    put("LD_LIBRARY_PATH", libs.path)
+                    val ldPaths = buildList {
+                        if (copiedLibs.isNotEmpty()) add(libs.path)
+                        add(native)
+                    }
+                    put("LD_LIBRARY_PATH", ldPaths.joinToString(":"))
                 }
 
                 val proc = pb.start()
@@ -112,7 +138,7 @@ class X11DisplayActivity : Activity() {
                 val code = proc.waitFor()
                 appendLog("Session exited with code $code")
             } catch (e: Exception) {
-                appendLog("Failed to start X11 session: ${e.message}")
+                appendLog("Failed to start X11 session: ${e.javaClass.simpleName}: ${e.message}")
             }
         }
     }
