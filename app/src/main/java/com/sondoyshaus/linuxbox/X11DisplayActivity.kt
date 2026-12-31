@@ -22,7 +22,7 @@ class X11DisplayActivity : Activity() {
         val distroId = intent.getStringExtra("id")
         val distro = Distros.all.firstOrNull { it.id == distroId } ?: Distros.all.first()
 
-        val lorieView = LorieView(this).apply {
+        val lorieView = LorieView(this, null).apply {
             setBackgroundColor(Color.BLACK)
         }
 
