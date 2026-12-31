@@ -23,6 +23,7 @@ jobs:
             ["lorie/src/main/cpp/xkbcomp"]="https://gitlab.freedesktop.org/xorg/app/xkbcomp.git"
             ["lorie/src/main/cpp/libxkbfile"]="https://gitlab.freedesktop.org/xorg/lib/libxkbfile.git"
             ["lorie/src/main/cpp/libx11"]="https://gitlab.freedesktop.org/xorg/lib/libx11.git"
+            ["lorie/src/main/cpp/libepoxy"]="https://github.com/anholt/libepoxy.git"
             ["lorie/src/main/cpp/xserver"]="https://gitlab.freedesktop.org/xorg/xserver.git"
           )
 
