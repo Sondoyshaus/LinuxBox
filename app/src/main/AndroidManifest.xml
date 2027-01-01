@@ -10,5 +10,9 @@
     <activity android:name=".MainActivity"/>
     <activity android:name=".TerminalActivity" android:windowSoftInputMode="adjustResize"
       android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode"/>
+        <activity
+        android:name=".X11DisplayActivity"
+        android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode" />
   </application>
 </manifest>
