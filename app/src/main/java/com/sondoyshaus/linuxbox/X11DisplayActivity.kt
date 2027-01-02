@@ -3,12 +3,14 @@ package com.sondoyshaus.linuxbox
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
+import android.preference.PreferenceManager
 import android.view.Gravity
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.termux.x11.LorieView
+import com.termux.x11.Prefs
 import java.io.File
 import java.io.FileNotFoundException
 import kotlin.concurrent.thread
@@ -52,16 +54,22 @@ class X11DisplayActivity : Activity() {
         }
 
         try {
+            val prefs = Prefs().apply {
+                @Suppress("DEPRECATION")
+                attach(this@X11DisplayActivity, PreferenceManager.getDefaultSharedPreferences(this@X11DisplayActivity))
+            }
             val view = LorieView(this, null).apply {
                 setBackgroundColor(Color.BLACK)
+                reloadPreferences(prefs)
             }
             lorieView = view
             root.addView(view, 0, FrameLayout.LayoutParams(-1, -1))
+            setContentView(root)
         } catch (e: Throwable) {
-            appendLog("LorieView init failed: ${e.javaClass.simpleName}: ${e.message}")
+            setContentView(root)
+            appendLog("LorieView init/layout failed: ${e.javaClass.simpleName}: ${e.message}")
         }
 
-        setContentView(root)
         startContainerX11(distro)
     }
 
